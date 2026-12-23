@@ -3,10 +3,12 @@
 // Fast Washout Rider 12h
 // ----------------------
 // A deterministic dip-buying strategy for the bars-replay/v1 hourly
-// paper-trading bounty. It buys the deepest 12-hour washouts, rides the
-// bounce with a take-profit / stop-loss / trailing-stop / time-stop exit
-// stack, and runs a small late-window probe round-trip if the fill count
-// is still below the guardrail comfort zone.
+// paper-trading bounty. It buys the deepest 12-hour washouts (dip <= -5%,
+// 22% of equity per entry, max 5 positions), rides the bounce with a
+// take-profit (+4%) / stop-loss (-7%) / trailing-stop (arm +2%, exit 1%
+// below peak) / time-stop (30 bars) exit stack, and runs a small
+// late-window probe round-trip if the fill count is still below the
+// guardrail comfort zone.
 
 import { runBars } from './vendor/makefun-bars.ts';
 
@@ -14,19 +16,19 @@ const SYMBOLS = ['FARTCOIN', 'JITOSOL', 'POPCAT', 'RAY', 'SOL', 'WETH', 'WIF'];
 const PROBE_PRIORITY = ['WETH', 'SOL', 'RAY'];
 
 const LOOKBACK = 12; // bars
-const DIP_THRESHOLD = -0.03; // enter only on a >= 3% drop over the lookback
+const DIP_THRESHOLD = -0.05; // enter only on a >= 5% drop over the lookback
 const MAX_POSITIONS = 5;
-const SIZE_NUM = 19n; // 19% of equity per entry
+const SIZE_NUM = 22n; // 22% of equity per entry
 const SIZE_DEN = 100n;
 const MIN_NOTIONAL = 1_000_000n; // 1 USDC in quote units (6 decimals)
 const MAX_ORDERS = 16;
 const MAX_SLIPPAGE_BPS = 300;
 
-const TAKE_PROFIT = 0.03;
-const STOP_LOSS = -0.06;
-const TRAIL_ARM = 0.018; // peak gain needed before the trailing stop arms
+const TAKE_PROFIT = 0.04;
+const STOP_LOSS = -0.07;
+const TRAIL_ARM = 0.02; // peak gain needed before the trailing stop arms
 const TRAIL_GIVEBACK = 0.99; // exit at 1% below the peak close
-const TIME_STOP_BARS = 24;
+const TIME_STOP_BARS = 30;
 
 const PROBE_START_REL = 56;
 const PROBE_END_REL = 68;
